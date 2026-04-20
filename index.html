@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RevOps Plan Analysis — RBP Consulting</title>
+    <meta name="robots" content="noindex, nofollow">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --navy: #21255C;
+            --orange: #FF6633;
+            --blue: #37C1FE;
+            --teal: #6acde1;
+            --light-bg: #f6f6f6;
+            --white: #FFFFFF;
+            --text: #2d2d2d;
+            --text-light: #666;
+            --border: #e0e0e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            background: var(--light-bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--navy) 0%, #1a1e4a 100%);
+            color: var(--white);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.85;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header .badge {
+            display: inline-block;
+            background: var(--orange);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            color: var(--navy);
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--orange);
+            display: inline-block;
+        }
+
+        .card h3 {
+            color: var(--navy);
+            font-size: 1.1rem;
+            margin: 1.5rem 0 0.75rem;
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi {
+            background: var(--light-bg);
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-align: center;
+            border-left: 4px solid var(--orange);
+        }
+
+        .kpi .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--navy);
+            line-height: 1.2;
+        }
+
+        .kpi .label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+
+        .kpi.blue { border-left-color: var(--blue); }
+        .kpi.teal { border-left-color: var(--teal); }
+        .kpi.navy { border-left-color: var(--navy); }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-height: 400px;
+            margin: 1rem 0;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .tier-card {
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+        }
+
+        .tier-card.standard {
+            border-color: var(--blue);
+            background: linear-gradient(180deg, rgba(55,193,254,0.05) 0%, white 100%);
+        }
+
+        .tier-card.premium {
+            border-color: var(--orange);
+            background: linear-gradient(180deg, rgba(255,102,51,0.05) 0%, white 100%);
+        }
+
+        .tier-card .tier-header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .tier-card .price {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .tier-card .price span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text-light);
+        }
+
+        .tier-card .tier-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 0.25rem;
+        }
+
+        .tier-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tier-card ul li {
+            padding: 0.4rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            font-size: 0.95rem;
+        }
+
+        .tier-card ul li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--orange);
+            font-weight: 700;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background: var(--navy);
+            color: var(--white);
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.65rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:nth-child(even) { background: var(--light-bg); }
+
+        .highlight {
+            background: linear-gradient(135deg, var(--navy) 0%, #1a1e4a 100%);
+            color: var(--white);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .highlight h2 {
+            color: var(--white);
+            border-bottom-color: var(--orange);
+            font-size: 1.5rem;
+        }
+
+        .highlight p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 1rem auto 0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        .footer img {
+            height: 30px;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.6rem; }
+            .kpi-row { grid-template-columns: 1fr 1fr; }
+            .kpi .value { font-size: 1.5rem; }
+            .card { padding: 1.25rem; }
+            .comparison-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="badge">DATA-DRIVEN ANALYSIS</div>
+    <h1>RevOps Plan Comparison</h1>
+    <p>What your investment actually buys — based on real delivery data across three Platform Program customers.</p>
+</div>
+
+<div class="container">
+
+    <!-- Tier Comparison -->
+    <div class="comparison-grid">
+        <div class="tier-card standard">
+            <div class="tier-header">
+                <div class="tier-name">Platform Standard</div>
+                <div class="price">$5,000 <span>/mo</span></div>
+            </div>
+            <ul>
+                <li>20–35 items handled per month</li>
+                <li>15–20 tracked hours of team effort</li>
+                <li>Median resolution: same-day to 4 days</li>
+                <li>Primarily support & maintenance</li>
+                <li>Regular check-in meetings</li>
+                <li>Keep your systems running smoothly</li>
+            </ul>
+        </div>
+        <div class="tier-card premium">
+            <div class="tier-header">
+                <div class="tier-name">Platform Premium</div>
+                <div class="price">$7,500 <span>/mo</span></div>
+            </div>
+            <ul>
+                <li>60–100+ items per month at peak</li>
+                <li>Support PLUS feature development</li>
+                <li>Integrations & strategic builds</li>
+                <li>Average first reply: ~6 hours</li>
+                <li>More frequent strategic sessions</li>
+                <li>Actively improving your systems</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Volume Comparison Chart -->
+    <div class="card">
+        <h2>Monthly Throughput by Customer</h2>
+        <p style="color: var(--text-light); margin-bottom: 1rem;">Average items handled per month during active subscription.</p>
+        <div class="chart-container">
+            <canvas id="volumeChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Speed Metrics -->
+    <div class="card">
+        <h2>Resolution Speed</h2>
+        <div class="kpi-row">
+            <div class="kpi">
+                <div class="value">&lt;1 day</div>
+                <div class="label">Georgia Roof Advisors<br>Median Close ($5K)</div>
+            </div>
+            <div class="kpi blue">
+                <div class="value">~4 days</div>
+                <div class="label">Equity Roofing<br>Median Close ($5K)</div>
+            </div>
+            <div class="kpi teal">
+                <div class="value">4.6 days</div>
+                <div class="label">Rhino Roofers<br>Median Close ($7.5K)</div>
+            </div>
+            <div class="kpi navy">
+                <div class="value">6.1 hrs</div>
+                <div class="label">Rhino Roofers<br>Avg First Reply</div>
+            </div>
+        </div>
+        <p style="color: var(--text-light); font-size: 0.9rem;">Note: The $7.5K plan shows slightly longer close times because it includes more complex work — feature builds, integrations, and strategic projects take longer than support tickets but deliver more value.</p>
+    </div>
+
+    <!-- Georgia Deep Dive -->
+    <div class="card">
+        <h2>Customer A — $5,000/mo (Last 6 Months)</h2>
+        <div class="kpi-row">
+            <div class="kpi">
+                <div class="value">225</div>
+                <div class="label">Total Items</div>
+            </div>
+            <div class="kpi blue">
+                <div class="value">92%</div>
+                <div class="label">Completion Rate</div>
+            </div>
+            <div class="kpi teal">
+                <div class="value">123 hrs</div>
+                <div class="label">Tracked Effort</div>
+            </div>
+            <div class="kpi navy">
+                <div class="value">10</div>
+                <div class="label">Team Members</div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="georgiaChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Equity Deep Dive -->
+    <div class="card">
+        <h2>Customer B — $5,000/mo (6-Month Historical)</h2>
+        <div class="kpi-row">
+            <div class="kpi">
+                <div class="value">115</div>
+                <div class="label">Total Items</div>
+            </div>
+            <div class="kpi blue">
+                <div class="value">99%</div>
+                <div class="label">Completion Rate</div>
+            </div>
+            <div class="kpi teal">
+                <div class="value">57 hrs</div>
+                <div class="label">Tracked Effort</div>
+            </div>
+            <div class="kpi navy">
+                <div class="value">9</div>
+                <div class="label">Team Members</div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="equityChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Rhino Deep Dive -->
+    <div class="card">
+        <h2>Customer C — $7,500/mo (Full History)</h2>
+        <div class="kpi-row">
+            <div class="kpi">
+                <div class="value">909</div>
+                <div class="label">Total Tickets</div>
+            </div>
+            <div class="kpi blue">
+                <div class="value">100%</div>
+                <div class="label">Completion Rate</div>
+            </div>
+            <div class="kpi teal">
+                <div class="value">6.1 hrs</div>
+                <div class="label">Avg First Reply</div>
+            </div>
+            <div class="kpi navy">
+                <div class="value">6</div>
+                <div class="label">Active Deals</div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="rhinoChart"></canvas>
+        </div>
+
+        <h3>What They Used Their Plan For</h3>
+        <div class="chart-container" style="max-height: 300px;">
+            <canvas id="rhinoCategoryChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Side by Side Table -->
+    <div class="card">
+        <h2>Head-to-Head Comparison</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Customer A ($5K)</th>
+                    <th>Customer B ($5K)</th>
+                    <th>Customer C ($7.5K)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Monthly volume</strong></td>
+                    <td>~32/mo</td>
+                    <td>~19/mo</td>
+                    <td>60–120/mo</td>
+                </tr>
+                <tr>
+                    <td><strong>Total items</strong></td>
+                    <td>225</td>
+                    <td>115</td>
+                    <td>909</td>
+                </tr>
+                <tr>
+                    <td><strong>Completion rate</strong></td>
+                    <td>92%</td>
+                    <td>99%</td>
+                    <td>100%</td>
+                </tr>
+                <tr>
+                    <td><strong>Median close time</strong></td>
+                    <td>&lt;1 day</td>
+                    <td>~4 days</td>
+                    <td>~4.6 days</td>
+                </tr>
+                <tr>
+                    <td><strong>Hours tracked</strong></td>
+                    <td>123 hrs</td>
+                    <td>57 hrs</td>
+                    <td>N/A (HubSpot)</td>
+                </tr>
+                <tr>
+                    <td><strong>Type of work</strong></td>
+                    <td>Support + maintenance</td>
+                    <td>Support + RevOps</td>
+                    <td>Support + features + integrations</td>
+                </tr>
+                <tr>
+                    <td><strong>Priority mix</strong></td>
+                    <td>Mostly support</td>
+                    <td>Mostly support</td>
+                    <td>41% medium, 31% high, 26% low</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Bottom Line -->
+    <div class="highlight">
+        <h2>The Bottom Line</h2>
+        <p>The <strong>$5,000/mo plan</strong> keeps your systems running — 20–35 items per month, fast turnaround, reliable support. The <strong>$7,500/mo plan</strong> builds and improves your systems — 2–3x the volume, feature development, integrations, and strategic projects that change how your business operates.</p>
+    </div>
+
+    <!-- What Fuel Means -->
+    <div class="card">
+        <h2>What "Fuel" Means in Practice</h2>
+        <p style="margin-bottom: 1rem;">We track every task, ticket, and meeting. Here's what a unit of fuel looks like:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Work Type</th>
+                    <th>Fuel Units</th>
+                    <th>Examples</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Support ticket</strong></td>
+                    <td>1 unit</td>
+                    <td>Field changes, troubleshooting, config fixes</td>
+                </tr>
+                <tr>
+                    <td><strong>Feature request</strong></td>
+                    <td>3–5 units</td>
+                    <td>New workflows, custom reports, automation builds</td>
+                </tr>
+                <tr>
+                    <td><strong>Integration</strong></td>
+                    <td>5–10 units</td>
+                    <td>QBO sync, SumoQuote setup, API connections</td>
+                </tr>
+                <tr>
+                    <td><strong>Strategic meeting</strong></td>
+                    <td>1–2 units</td>
+                    <td>Onboarding, training, quarterly reviews</td>
+                </tr>
+            </tbody>
+        </table>
+        <p style="margin-top: 1rem; color: var(--text-light); font-size: 0.9rem;">On the $5K plan, most customers use 70–80% on support and 20–30% on improvements. On $7.5K, the ratio shifts — more capacity for substantial build work alongside ongoing support.</p>
+    </div>
+
+</div>
+
+<div class="footer">
+    <p><strong>RBP Consulting, INC.</strong></p>
+    <p>Data pulled from live project management and CRM systems — April 20, 2026</p>
+</div>
+
+<script>
+    const NAVY = '#21255C';
+    const ORANGE = '#FF6633';
+    const BLUE = '#37C1FE';
+    const TEAL = '#6acde1';
+
+    Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    Chart.defaults.font.size = 13;
+
+    // Volume comparison bar chart
+    new Chart(document.getElementById('volumeChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Customer A\n($5K/mo)', 'Customer B\n($5K/mo)', 'Customer C\n($7.5K/mo)'],
+            datasets: [{
+                label: 'Avg Items/Month',
+                data: [32, 19, 75],
+                backgroundColor: [BLUE, TEAL, ORANGE],
+                borderRadius: 6,
+                barPercentage: 0.6,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2.5,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => `${ctx.parsed.y} items/month avg`
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Items per Month' },
+                    grid: { color: '#f0f0f0' }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Georgia monthly chart
+    new Chart(document.getElementById('georgiaChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'],
+            datasets: [
+                {
+                    label: 'Created',
+                    data: [25, 28, 43, 43, 19, 51, 16],
+                    backgroundColor: BLUE,
+                    borderRadius: 4,
+                },
+                {
+                    label: 'Closed',
+                    data: [8, 37, 38, 41, 31, 38, 15],
+                    backgroundColor: NAVY,
+                    borderRadius: 4,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2.5,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Equity monthly chart
+    new Chart(document.getElementById('equityChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [
+                {
+                    label: 'Created',
+                    data: [26, 19, 16, 35, 10, 9],
+                    backgroundColor: TEAL,
+                    borderRadius: 4,
+                },
+                {
+                    label: 'Closed',
+                    data: [22, 17, 12, 28, 20, 14],
+                    backgroundColor: NAVY,
+                    borderRadius: 4,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2.5,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Rhino monthly chart
+    new Chart(document.getElementById('rhinoChart'), {
+        type: 'line',
+        data: {
+            labels: ['Feb 23', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan 24', 'Feb', 'Mar', 'Apr', 'May'],
+            datasets: [
+                {
+                    label: 'Created',
+                    data: [52, 121, 104, 78, 102, 36, 66, 44, 35, 50, 35, 32, 33, 27, 21, 11],
+                    borderColor: ORANGE,
+                    backgroundColor: 'rgba(255,102,51,0.1)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 4,
+                },
+                {
+                    label: 'Closed',
+                    data: [31, 121, 98, 88, 93, 45, 52, 54, 39, 45, 37, 43, 36, 26, 20, 16],
+                    borderColor: NAVY,
+                    backgroundColor: 'rgba(33,37,92,0.05)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 4,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2.5,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Rhino category doughnut
+    new Chart(document.getElementById('rhinoCategoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Feature Requests', 'Bug Fixes', 'General Inquiries', 'Other', 'Employee Support', 'Training', 'Billing'],
+            datasets: [{
+                data: [316, 215, 215, 79, 52, 11, 3],
+                backgroundColor: [ORANGE, NAVY, BLUE, TEAL, '#a0aec0', '#cbd5e0', '#e2e8f0'],
+                borderWidth: 2,
+                borderColor: '#fff',
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2,
+            plugins: {
+                legend: { position: 'right' },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                            const pct = Math.round(ctx.parsed / total * 100);
+                            return `${ctx.label}: ${ctx.parsed} (${pct}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
